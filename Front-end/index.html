@@ -1,0 +1,466 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador Financeiro - Financial Aurora</title>
+
+    <!-- 1. Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- 2. Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <!-- 3. CSS Personalizado -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- 4. Vue.js 3 via CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <!-- 5. ApexCharts -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <!-- 6. SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Importação da Fonte Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- ApexCharts e Integração com Vue.js -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue3-apexcharts"></script>
+</head>
+
+<body class="bg-dark text-white">
+
+    <div id="app" class="container py-4">
+
+        <!-- Cabeçalho -->
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-wallet2 fs-1 text-primary me-3"></i>
+                <div>
+                    <h2 class="mb-0 fw-bold">Painel Financeiro</h2>
+                    <small class="text-muted">Integração Front-end Vue.js + API .NET 9</small>
+                </div>
+            </div>
+
+            <!-- Área Dinâmica de Autenticação -->
+            <div class="d-flex align-items-center gap-2">
+                <template v-if="usuarioLogado">
+                    <span class="fw-bold text-light m-2">
+                        <i class="bi bi-person-circle me-1"></i> {{ usuarioLogado.nome }}
+                    </span>
+
+                    <!-- Botão de Privacidade no Cabeçalho -->
+                    <button class="btn btn-outline-secondary border-0 me-2" @click="ocultarSaldos = !ocultarSaldos" :title="ocultarSaldos ? 'Mostrar Valores' : 'Ocultar Valores'">
+
+                        <!-- Exemplo de uso nos cards de resumo: -->
+                        <h3 class="text-success mb-0 fw-bold">
+                            {{ ocultarSaldos ? 'R$ ••••' : formatarMoeda(totalReceitas) }}
+                        </h3>
+
+                        <i class="bi" :class="ocultarSaldos ? 'bi-eye-slash-fill text-warning' : 'bi-eye-fill'"></i>
+                    </button>
+
+                    <button class="btn btn-outline-primary fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalNovaConta">
+                        <i class="bi bi-bank me-1"></i> Nova Conta
+                    </button>
+
+                    <button class="btn btn-primary fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalTransacao">
+                        <i class="bi bi-plus-lg me-1"></i> Nova Transação
+                    </button>
+
+                    <button class="btn btn-outline-danger fw-bold" @click="deslogar">
+                        Sair
+                    </button>
+                </template>
+
+                <template v-else>
+                    <button class="btn btn-primary fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalAuth">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Entrar / Cadastrar
+                    </button>
+                </template>
+            </div>
+        </div>
+
+        <!-- Cards do Painel -->
+        <div class="row mb-4 g-3">
+            <div class="col-md-4">
+                <div class="card card-aurora border-0 shadow-sm">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <small class="text-success fw-bold text-uppercase d-block mb-1">Entradas</small>
+                            <h3 class="text-success mb-0 fw-bold">R$ {{ totalReceitas.toFixed(2) }}</h3>
+                        </div>
+                        <i class="bi bi-arrow-down-left-circle-fill fs-1 text-success opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card card-aurora border-0 shadow-sm">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <small class="text-danger fw-bold text-uppercase d-block mb-1">Saídas</small>
+                            <h3 class="text-danger mb-0 fw-bold">R$ {{ totalDespesas.toFixed(2) }}</h3>
+                        </div>
+                        <i class="bi bi-arrow-up-right-circle-fill fs-1 text-danger opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card card-aurora border-0 shadow-sm">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <small class="text-primary fw-bold text-uppercase d-block mb-1">Saldo Total</small>
+                            <h3 class="text-primary mb-0 fw-bold">R$ {{ saldoTotal?.toFixed(2) }}</h3>
+                        </div>
+                        <i class="bi bi-wallet2 fs-1 text-primary opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção: Barra de Orçamento e Filtro por Mês -->
+        <div class="row g-3 mb-4">
+            <!-- Card de Progresso do Orçamento -->
+            <div class="col-lg-8">
+                <div class="card card-aurora p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-secondary small fw-bold text-uppercase">Uso da Renda do Mês</span>
+                        <span class="badge" :class="percentualUsoRenda > 80 ? 'bg-danger-subtle' : 'bg-success-subtle'">
+                            {{ percentualUsoRenda.toFixed(1) }}% comprometido
+                        </span>
+                    </div>
+                    <!-- Barra de Progresso Customizada -->
+                    <div class="progress bg-dark mb-2" style="height: 10px; border-radius: 99px;">
+                        <div class="progress-bar"
+                             role="progressbar"
+                             :class="percentualUsoRenda > 80 ? 'bg-danger' : 'bg-success'"
+                             :style="{ width: Math.min(percentualUsoRenda, 100) + '%' }">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>Economizado: <strong class="text-white">{{ (100 - percentualUsoRenda).toFixed(1) }}%</strong></span>
+                        <span>Restante do Saldo: <strong class="text-success">{{ formatarMoeda(saldoTotal) }}</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seletor de Mês/Ano -->
+            <div class="col-lg-4">
+                <div class="card card-aurora p-3 h-100 d-flex flex-column justify-content-center">
+                    <label class="form-label text-secondary small fw-bold text-uppercase mb-2">Filtrar Período</label>
+                    <input type="month" class="form-control aurora-input" v-model="mesAnoFiltro" @change="carregarTransacoes">
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção: Minhas Contas / Bancos -->
+        <div class="row g-3 mb-4" v-if="contas && contas.length > 0">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <h6 class="text-secondary small fw-bold text-uppercase mb-0">Minhas Contas</h6>
+                <span class="badge bg-secondary">{{ contas.length }} cadastradas</span>
+            </div>
+
+            <div class="col-lg-4 col-md-6" v-for="conta in contas" :key="conta.id">
+                <div class="card card-aurora p-3 border-0">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-bank fs-5 text-primary"></i>
+                            <!-- Campo correto do backend: nomeConta -->
+                            <span class="fw-bold text-white">{{ conta.nomeConta }}</span>
+                        </div>
+                        <!-- Campo correto do backend: tipoConta -->
+                        <span class="badge bg-primary-subtle text-primary small">{{ conta.tipoConta }}</span>
+                    </div>
+
+                    <!-- Campo correto do backend: saldoInicial -->
+                    <h4 class="mb-0 fw-bold" :class="(conta.saldoInicial || 0) >= 0 ? 'text-white' : 'text-danger'">
+                        {{ ocultarSaldos ? 'R$ ••••' : formatarMoeda(conta.saldoInicial || 0) }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção de Gráficos Financeiros -->
+        <div class="row g-3 mb-4">
+            <!-- Gráfico 1: Despesas por Categoria -->
+            <div class="col-lg-6">
+                <div class="card card-aurora p-3 h-100">
+                    <h6 class="text-secondary small fw-bold text-uppercase mb-3">Gastos por Categoria</h6>
+                    <div id="chart-categorias"></div>
+                </div>
+            </div>
+
+            <!-- Gráfico 2: Comparativo Entradas x Saídas -->
+            <div class="col-lg-6">
+                <div class="card card-aurora p-3 h-100">
+                    <h6 class="text-secondary small fw-bold text-uppercase mb-3">Fluxo Mensal (Entradas vs Saídas)</h6>
+                    <div id="chart-fluxo"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estado de Carregamento -->
+        <div v-if="carregando" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-2 text-muted">Buscando lançamentos no banco de dados...</p>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <div v-else>
+            <div v-if="transacoes.length === 0" class="alert alert-warning">
+                Nenhuma transação foi encontrada no banco de dados.
+            </div>
+
+            <div v-else>
+                <!-- Cabeçalho e Filtros -->
+                <div class="d-flex align-items-center justify-content-between mb-3 mt-4 flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-3">
+                        <h5 class="fw-bold mb-0">Últimas Transações</h5>
+                        <span class="badge bg-secondary rounded-pill">{{ transacoesFiltradas.length }} registros</span>
+                    </div>
+
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn" :class="filtroAtual === 'todos' ? 'btn-dark' : 'btn-outline-secondary'" @click="filtroAtual = 'todos'">Todos</button>
+                        <button type="button" class="btn" :class="filtroAtual === 'Receita' ? 'btn-success' : 'btn-outline-success'" @click="filtroAtual = 'Receita'">Receitas</button>
+                        <button type="button" class="btn" :class="filtroAtual === 'Despesa' ? 'btn-danger' : 'btn-outline-danger'" @click="filtroAtual = 'Despesa'">Despesas</button>
+                    </div>
+                </div>
+
+                <!-- Lista de Transações -->
+                <div v-if="transacoesFiltradas.length > 0" class="list-group shadow-sm border-0">
+                    <div v-for="item in transacoesFiltradas" :key="item?.id" class="list-group-item card-aurora border-0 mb-2 rounded p-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h6 class="mb-0 fw-bold text-white">{{ item.descricao }}</h6>
+                                <span class="badge" :class="item.tipo === 'Receita' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'">
+                                    {{ item.tipo }}
+                                </span>
+                            </div>
+                            <small class="text-muted d-block fs-7">
+                                <i class="bi bi-calendar3 me-1"></i>{{ formatarData(item.dataPagamento) }}
+                                <span v-if="item.observacao" class="ms-2 text-secondary">• {{ item.observacao }}</span>
+                            </small>
+                        </div>
+                        <div class="text-end">
+                            <span class="fw-bold fs-5" :class="item.tipo === 'Receita' ? 'text-success' : 'text-danger'">
+                                {{ item.tipo === 'Receita' ? '+' : '-' }} R$ {{ item.valor.toFixed(2) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-else class="text-center py-5 card-aurora rounded shadow-sm">
+                    <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+                    <p class="text-muted mb-0">Nenhuma transação encontrada para este filtro.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL NOVA TRANSAÇÃO -->
+        <div class="modal fade aurora-modal" id="modalTransacao" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-bold">Nova Transação</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form @submit.prevent="salvarTransacao">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Descrição</label>
+                                <input type="text" class="form-control aurora-input" v-model="novaTransacao.descricao" placeholder="Ex: Salário, Mercado..." required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Conta</label>
+                                <select class="form-select aurora-input" v-model="novaTransacao.contaId" required>
+                                    <option v-for="conta in contas" :key="conta?.id || conta?.Id" :value="conta?.id || conta?.Id">
+                                        {{ conta.nomeConta || conta.nome || conta.NomeConta || conta.Nome }}
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label fw-bold small text-secondary mb-0">Categoria</label>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalNovaCategoria">+ Nova Categoria</button>
+                                </div>
+                                <select class="form-select aurora-input" v-model="novaTransacao.categoriaId" required>
+                                    <option value="" disabled>Selecione uma categoria</option>
+                                    <option v-for="cat in categorias" :key="cat.id" :value="cat.id">{{ cat.nome }}</option>
+                                </select>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <label class="form-label fw-bold small text-secondary">Valor (R$)</label>
+                                    <input type="text" class="form-control aurora-input" v-model="novaTransacao.valor" placeholder="0,00" required>
+                                </div>
+                                <div class="col">
+                                    <label class="form-label fw-bold small text-secondary">Tipo</label>
+                                    <select class="form-select aurora-input" v-model="novaTransacao.tipo">
+                                        <option value="Receita">Receita</option>
+                                        <option value="Despesa">Despesa</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Data de Pagamento</label>
+                                <input type="date" class="form-control aurora-input" v-model="novaTransacao.dataPagamento" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Observação (Opcional)</label>
+                                <input type="text" class="form-control aurora-input" v-model="novaTransacao.observacao" placeholder="Ex: Pagamento no PIX">
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2 mt-4">
+                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary fw-bold shadow-sm">Salvar Transação</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL AUTENTICAÇÃO -->
+        <div class="modal fade aurora-modal" id="modalAuth" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header border-0 pb-0">
+                        <ul class="nav nav-pills nav-fill w-100" role="tablist">
+                            <li class="nav-item">
+                                <button class="nav-link active fw-bold" id="tab-login" data-bs-toggle="tab" data-bs-target="#painel-login" type="button">Entrar</button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link fw-bold" id="tab-cadastro" data-bs-toggle="tab" data-bs-target="#painel-cadastro" type="button">Criar Conta</button>
+                            </li>
+                        </ul>
+                        <button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body p-4">
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="painel-login">
+                                <form @submit.prevent="fazerLogin">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold small text-secondary">E-mail</label>
+                                        <input type="email" class="form-control aurora-input" v-model="formLogin.email" placeholder="seu@email.com" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold small text-secondary">Senha</label>
+                                        <input type="password" class="form-control aurora-input" v-model="formLogin.senhaHash" placeholder="••••••••" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2 shadow-sm mt-3" data-bs-dismiss="modal">Entrar no Sistema</button>
+                                </form>
+                            </div>
+
+                            <div class="tab-pane fade" id="painel-cadastro">
+                                <form @submit.prevent="cadastrarUsuario">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold small text-secondary">Nome Completo</label>
+                                        <input type="text" class="form-control aurora-input" v-model="formCadastro.nome" placeholder="Digite seu nome" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold small text-secondary">E-mail</label>
+                                        <input type="email" class="form-control aurora-input" v-model="formCadastro.email" placeholder="seu@gmail.com" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold small text-secondary">Senha</label>
+                                        <input type="password" class="form-control aurora-input" v-model="formCadastro.senhaHash" placeholder="••••••••">
+                                    </div>
+                                    <button type="submit" class="btn btn-success w-100 fw-bold py-2 shadow-sm mt-3">Cadastrar Conta</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL NOVA CONTA -->
+        <div class="modal fade aurora-modal" id="modalNovaConta" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Nova Conta</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form @submit.prevent="cadastrarConta">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Nome da Conta</label>
+                                <input type="text" class="form-control aurora-input" v-model="formConta.nomeConta" placeholder="Ex: Nubank, Itaú, Carteira" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Tipo de Conta</label>
+                                <select class="form-select aurora-input" v-model="formConta.tipoConta" required>
+                                    <option value="Corrente">Corrente</option>
+                                    <option value="Poupança">Poupança</option>
+                                    <option value="Investimento">Investimento</option>
+                                    <option value="Carteira">Carteira (Dinheiro)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Saldo Inicial (R$)</label>
+                                <input type="number" step="0.01" class="form-control aurora-input" v-model.number="formConta.saldoInicial" required>
+                            </div>
+                            <div class="d-flex justify-content-end gap-2 mt-4">
+                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary fw-bold">Salvar Conta</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL NOVA CATEGORIA -->
+        <div class="modal fade aurora-modal" id="modalNovaCategoria" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Nova Categoria</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form @submit.prevent="cadastrarCategoria">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Nome da Categoria</label>
+                                <input type="text" class="form-control aurora-input" v-model="formCategoria.nome" placeholder="Ex: Alimentação" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-secondary">Tipo</label>
+                                <select class="form-select aurora-input" v-model="formCategoria.tipo" required>
+                                    <option value="Receita">Receita</option>
+                                    <option value="Despesa">Despesa</option>
+                                </select>
+                            </div>
+                            <div class="modal-footer border-0">
+                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-primary fw-bold">Salvar Categoria</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts do Bootstrap e App JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

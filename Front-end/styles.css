@@ -1,0 +1,333 @@
+﻿/* ==========================================================================
+   FINANCIAL AURORA - DARK PREMIUM THEME DESIGN SYSTEM
+   ========================================================================== */
+
+:root {
+    --bg-main: #0b0f19;
+    --bg-card: rgba(21, 30, 48, 0.7);
+    --bg-card-hover: rgba(30, 41, 67, 0.8);
+    --bg-modal: #131b2e;
+    --bg-input: #0f172a;
+    --border-color: rgba(255, 255, 255, 0.08);
+    --border-color-glow: rgba(59, 130, 246, 0.4);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-blue: #3b82f6;
+    --accent-emerald: #10b981;
+    --accent-rose: #f43f5e;
+    --accent-amber: #f59e0b;
+    --font-main: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* --- ESTILOS GERAIS E TIPOGRAFIA --- */
+body {
+    background-color: var(--bg-main) !important;
+    background-image: radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.08) 0%, transparent 40%), radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.05) 0%, transparent 40%);
+    background-attachment: fixed;
+    color: var(--text-primary) !important;
+    font-family: var(--font-main) !important;
+    min-height: 100vh;
+    letter-spacing: -0.01em;
+}
+
+/* Barra de Rolagem Customizada */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 99px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #334155;
+    }
+
+/* --- CARDS COM GLASSMORPHISM E BRILHO SUTIL --- */
+.card-aurora {
+    background: var(--bg-card) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color) !important;
+    border-radius: 16px !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.3);
+}
+
+    .card-aurora:hover {
+        background: var(--bg-card-hover) !important;
+        border-color: rgba(255, 255, 255, 0.15) !important;
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Indicadores nos Cards do Topo */
+    .card-aurora small {
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+    }
+
+    .card-aurora h3 {
+        letter-spacing: -0.03em;
+    }
+
+/* --- LISTA DE TRANSAÇÕES --- */
+.list-group-item.card-aurora {
+    position: relative;
+    overflow: hidden;
+}
+
+    .list-group-item.card-aurora::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: transparent;
+        transition: background 0.2s ease;
+    }
+
+    .list-group-item.card-aurora:hover::before {
+        background: var(--accent-blue);
+    }
+
+/* --- BOTÕES E CONTROLES --- */
+.btn-primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    transition: all 0.2s ease;
+}
+
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.45);
+    }
+
+.btn-outline-primary {
+    border-color: rgba(59, 130, 246, 0.5) !important;
+    color: #60a5fa !important;
+    border-radius: 10px !important;
+}
+
+    .btn-outline-primary:hover {
+        background: rgba(59, 130, 246, 0.15) !important;
+        border-color: var(--accent-blue) !important;
+        color: #ffffff !important;
+    }
+
+/* Botões do Filtro ("Todos", "Receitas", "Despesas") */
+.btn-group .btn {
+    border-radius: 8px !important;
+    margin: 0 2px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.4rem 1rem;
+}
+
+.btn-group .btn-dark {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.btn-group .btn-outline-secondary {
+    color: var(--text-secondary) !important;
+    border-color: transparent !important;
+}
+
+    .btn-group .btn-outline-secondary:hover {
+        background: rgba(255, 255, 255, 0.05) !important;
+    }
+
+/* Botão de Estorno */
+.btn-outline-secondary.btn-sm {
+    color: var(--text-secondary) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 8px !important;
+    padding: 0.35rem 0.75rem;
+    transition: all 0.2s ease;
+}
+
+    .btn-outline-secondary.btn-sm:hover {
+        background: rgba(244, 63, 94, 0.1) !important;
+        border-color: rgba(244, 63, 94, 0.4) !important;
+        color: var(--accent-rose) !important;
+    }
+
+/* --- BADGES (ETIQUETAS) --- */
+.bg-success-subtle {
+    background-color: rgba(16, 185, 129, 0.12) !important;
+    color: #34d399 !important;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    border-radius: 6px;
+    padding: 0.25em 0.6em;
+    font-weight: 600;
+}
+
+.bg-danger-subtle {
+    background-color: rgba(244, 63, 94, 0.12) !important;
+    color: #fb7185 !important;
+    border: 1px solid rgba(244, 63, 94, 0.25);
+    border-radius: 6px;
+    padding: 0.25em 0.6em;
+    font-weight: 600;
+}
+
+.badge.bg-secondary {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    color: var(--text-secondary) !important;
+    border: 1px solid var(--border-color);
+}
+
+/* --- MODAIS FUTURISTAS --- */
+.aurora-modal .modal-content {
+    background-color: var(--bg-modal) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7) !important;
+    padding: 0.5rem;
+}
+
+.aurora-modal .modal-header {
+    border-bottom: 1px solid var(--border-color) !important;
+    padding-bottom: 1rem;
+}
+
+.aurora-modal .modal-title {
+    color: var(--text-primary) !important;
+    font-weight: 700;
+}
+
+.aurora-modal .btn-close {
+    filter: invert(1) opacity(0.6);
+    transition: opacity 0.2s;
+}
+
+    .aurora-modal .btn-close:hover {
+        filter: invert(1) opacity(1);
+    }
+
+/* Inputs, Selects e Form Controls nos Modais */
+.aurora-input,
+.aurora-modal .form-control,
+.aurora-modal .form-select {
+    background-color: var(--bg-input) !important;
+    border: 1px solid #1e293b !important;
+    color: var(--text-primary) !important;
+    border-radius: 10px !important;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+    .aurora-modal .form-control:focus,
+    .aurora-modal .form-select:focus {
+        border-color: var(--accent-blue) !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
+    }
+
+.aurora-modal label {
+    color: var(--text-secondary) !important;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.aurora-modal ::placeholder {
+    color: #475569 !important;
+}
+
+/* Ajustes de Cores dos Textos na Lista */
+.text-white {
+    color: var(--text-primary) !important;
+}
+
+.text-muted {
+    color: var(--text-secondary) !important;
+}
+
+.text-success {
+    color: #34d399 !important;
+}
+
+.text-danger {
+    color: #fb7185 !important;
+}
+
+.text-primary {
+    color: #60a5fa !important;
+}
+
+/* Barra de Progresso Customizada */
+.progress {
+    background-color: #0f172a !important;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.progress-bar {
+    transition: width 0.6s ease;
+}
+
+/* Ajustes para o Input Mês/Ano no Chrome/Firefox */
+input[type="month"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+}
+
+/* Ajustes de Alinhamento e Contraste Fino */
+
+/* Mantém os cards da barra de progresso e filtro do mesmo tamanho */
+.card-aurora.h-100 {
+    min-height: 105px;
+}
+
+/* Destaque visível para a barra de progresso vazia/preenchida */
+.progress {
+    background-color: rgba(15, 23, 42, 0.8) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    height: 12px !important;
+}
+
+/* Botão Sair com melhor legibilidade */
+.btn-outline-danger {
+    border-color: rgba(244, 63, 94, 0.4) !important;
+    color: #fb7185 !important;
+}
+
+    .btn-outline-danger:hover {
+        background-color: rgba(244, 63, 94, 0.15) !important;
+        border-color: #f43f5e !important;
+        color: #ffffff !important;
+    }
+
+/* Destaque no input de seleção de mês */
+input[type="month"].aurora-input {
+    background-color: var(--bg-input) !important;
+    color: #ffffff !important;
+    border: 1px solid #334155 !important;
+}
+
+/* Badging e Ícones dos Cards de Contas */
+.bg-primary-subtle {
+    background-color: rgba(59, 130, 246, 0.15) !important;
+    color: #60a5fa !important;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.bi-eye-slash-fill {
+    transition: transform 0.2s ease;
+}
+
+.btn-outline-secondary:hover .bi-eye-slash-fill {
+    transform: scale(1.1);
+}
