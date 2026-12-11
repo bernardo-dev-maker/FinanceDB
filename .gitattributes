@@ -1,2 +1,12 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Força o GitHub a contar o C# do back-end
+*.cs linguist-detectable=true
+
+# Força o GitHub a contar o HTML/CSS/JS do front-end
+*.html linguist-detectable=true
+*.css linguist-detectable=true
+*.js linguist-detectable=true
+
+# Remove a regra que estava escondendo tudo (se você tinha uma)
+# (Não coloque nenhuma linha "linguist-vendored" ou "linguist-detectable=false")
