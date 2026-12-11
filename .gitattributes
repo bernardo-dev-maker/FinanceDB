@@ -1,11 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
-# Força o GitHub a contar o C# como a linguagem principal
+# Conta o C# como principal
 *.cs linguist-detectable=true
 
-# Diz para o GitHub IGNORAR o HTML e o CSS na contagem de linguagens
-# (Eles ainda aparecem na barra, mas não dominam o card do projeto)
-*.html linguist-detectable=false
-*.css linguist-detectable=false
-*.js linguist-detectable=true
+# Ignora completamente a pasta do front-end na contagem de linguagem
+Front-end/** linguist-vendored
+wwwroot/** linguist-vendored
